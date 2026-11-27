@@ -998,3 +998,108 @@
     iniciar();
   }
 })();
+
+/* ==========================================================================
+   Use Arcanju — Guia de medidas na página de produto
+   Fica logo abaixo de "Meios de envio" (depois do formulário de compra) e antes da descrição.
+   Mostra as duas tabelas, uma embaixo da outra; a do modelo da página vem primeiro.
+   Clique na imagem abre ampliada.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__ARCANJU_MEDIDAS__) return;
+  window.__ARCANJU_MEDIDAS__ = true;
+
+  var BASE = 'https://arcanju-pdp.vercel.app/';
+  var GUIAS = {
+    baby: { nome: 'Baby look', p: 'medidas-baby-look', alt: 'Tabela de medidas da camiseta baby look Use Arcanju: P BL 40 x 58 cm, M BL 42 x 60 cm, G BL 44 x 62 cm, GG BL 47 x 65 cm (largura x altura)' },
+    trad: { nome: 'Tradicional', p: 'medidas-tradicional', alt: 'Tabela de medidas da camiseta tradicional Use Arcanju: P 48 x 68 cm, M 52 x 70 cm, G 54 x 74 cm, GG 58 x 76 cm (largura x altura)' }
+  };
+
+  function css() {
+    if (document.getElementById('amed-css')) return;
+    var s = document.createElement('style');
+    s.id = 'amed-css';
+    s.textContent =
+      '#amed{margin:8px 0 20px;}' +
+      '#amed .amed-tit{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#2b1a1a;margin:0 0 10px;}' +
+      '#amed .amed-tit svg{flex:none}' +
+      '#amed .amed-sub{font-weight:400;font-size:12px;color:#7a6a6a;margin-left:auto}' +
+      '#amed figure{margin:0 0 12px;}' +
+      '#amed img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #eadfd6;cursor:zoom-in;background:#f3ece4;aspect-ratio:2/1}' +
+      '#amed-zoom{position:fixed;inset:0;z-index:2147483000;background:rgba(20,8,10,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}' +
+      '#amed-zoom img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)}' +
+      '#amed-zoom button{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#2b1a1a;font-size:22px;line-height:40px;cursor:pointer}';
+    document.head.appendChild(s);
+  }
+
+  function tituloProduto() {
+    var t = document.querySelector('[data-store="product-name"], .js-product-name, .product-name, h1');
+    return t ? t.textContent : '';
+  }
+
+  function abrirZoom(src, alt) {
+    var z = document.createElement('div');
+    z.id = 'amed-zoom';
+    z.setAttribute('role', 'dialog');
+    z.setAttribute('aria-label', alt);
+    z.innerHTML = '<img alt=""><button type="button" aria-label="Fechar">×</button>';
+    z.querySelector('img').src = src;
+    z.querySelector('img').alt = alt;
+    function fechar() { if (z.parentNode) z.parentNode.removeChild(z); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') fechar(); }
+    z.addEventListener('click', fechar);
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(z);
+  }
+
+  function figura(g) {
+    var f = document.createElement('figure');
+    var img = document.createElement('img');
+    img.src = BASE + g.p + '-1200.webp';
+    img.srcset = BASE + g.p + '-1200.webp 1200w, ' + BASE + g.p + '.webp 2048w';
+    img.sizes = '(min-width: 1024px) 520px, 100vw';
+    img.width = 1200; img.height = 600;
+    img.loading = 'lazy'; img.decoding = 'async';
+    img.alt = g.alt;
+    img.addEventListener('click', function () { abrirZoom(BASE + g.p + '.webp', g.alt); });
+    f.appendChild(img);
+    return f;
+  }
+
+  function montar() {
+    if (document.getElementById('amed')) return true;
+    var form = document.getElementById('product_form') || document.querySelector('.js-product-form');
+    if (!form || !form.parentNode) return false;
+    var titulo = tituloProduto();
+    if (!/camiseta/i.test(titulo)) return true; // só em camisetas
+    css();
+
+    var ehBaby = /baby\s*look|feminina/i.test(titulo);
+    var ordem = ehBaby ? [GUIAS.baby, GUIAS.trad] : [GUIAS.trad, GUIAS.baby];
+
+    var box = document.createElement('div');
+    box.id = 'amed';
+    box.innerHTML =
+      '<p class="amed-tit">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B1620" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3 8.7 2.7a1 1 0 0 0-1.4 0L2.7 7.3a1 1 0 0 0 0 1.4l12.6 12.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4Z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 13.5l2 2M16.5 10.5l2 2"/></svg>' +
+      'Guia de medidas<span class="amed-sub">Toque para ampliar</span></p>';
+    ordem.forEach(function (g) { box.appendChild(figura(g)); });
+
+    // logo depois do formulário (onde fica "Meios de envio"); se o layout de desktop
+    // tiver colocado os cards do PDP logo abaixo, entra depois deles
+    var ref = form;
+    var dupla = document.getElementById('apdp-dupla');
+    if (dupla && dupla.parentNode === form.parentNode && dupla.previousElementSibling === form) ref = dupla;
+    ref.parentNode.insertBefore(box, ref.nextSibling);
+    return true;
+  }
+
+  function iniciar() {
+    var n = 0;
+    if (montar()) return;
+    var t = setInterval(function () { n++; if (montar() || n > 30) clearInterval(t); }, 400);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+})();
