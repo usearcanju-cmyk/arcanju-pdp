@@ -1026,6 +1026,8 @@
       '#amed .amed-tit svg{flex:none}' +
       '#amed .amed-sub{font-weight:400;font-size:12px;color:#7a6a6a;margin-left:auto}' +
       '#amed figure{margin:0 0 12px;}' +
+      '#amed .amed-grid{display:block}' +
+      '@media (min-width:768px){#amed .amed-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#amed .amed-grid figure{margin:0}}' +
       '#amed img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #eadfd6;cursor:zoom-in;background:#f3ece4;aspect-ratio:2/1}' +
       '#amed-zoom{position:fixed;inset:0;z-index:2147483000;background:rgba(20,8,10,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}' +
       '#amed-zoom img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)}' +
@@ -1058,7 +1060,7 @@
     var img = document.createElement('img');
     img.src = BASE + g.p + '-1200.webp';
     img.srcset = BASE + g.p + '-1200.webp 1200w, ' + BASE + g.p + '.webp 2048w';
-    img.sizes = '(min-width: 1024px) 520px, 100vw';
+    img.sizes = '(min-width: 768px) 50vw, 100vw';
     img.width = 1200; img.height = 600;
     img.loading = 'lazy'; img.decoding = 'async';
     img.alt = g.alt;
@@ -1083,8 +1085,11 @@
     box.innerHTML =
       '<p class="amed-tit">' +
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B1620" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3 8.7 2.7a1 1 0 0 0-1.4 0L2.7 7.3a1 1 0 0 0 0 1.4l12.6 12.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4Z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 13.5l2 2M16.5 10.5l2 2"/></svg>' +
-      'Guia de medidas<span class="amed-sub">Toque para ampliar</span></p>';
-    ordem.forEach(function (g) { box.appendChild(figura(g)); });
+      'Guia de medidas<span class="amed-sub">Clique para ampliar</span></p>';
+    var grid = document.createElement('div');
+    grid.className = 'amed-grid';
+    ordem.forEach(function (g) { grid.appendChild(figura(g)); });
+    box.appendChild(grid);
 
     // logo depois do formulário (onde fica "Meios de envio"); se o layout de desktop
     // tiver colocado os cards do PDP logo abaixo, entra depois deles
