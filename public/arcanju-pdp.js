@@ -1108,3 +1108,50 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
+
+/* ==========================================================================
+   Use Arcanju — Black Friday: cupom aplicado sozinho + barra no topo
+   Grava o mesmo cookie que o link /discount/BLACK99 da Nuvemshop grava,
+   então o checkout já abre com o cupom. Não sobrescreve outro cupom de link
+   (ex.: SEGREDO99). Desliga sozinho no fim da campanha.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__ARCANJU_BF__) return;
+  window.__ARCANJU_BF__ = true;
+
+  var CUPOM = 'BLACK99';
+  var FIM = new Date('2026-11-30T00:00:00-03:00').getTime();
+  if (Date.now() >= FIM) return;
+
+  function lerCookie(n) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  try {
+    if (!lerCookie('queryCoupon')) {
+      var seg = Math.max(60, Math.floor((FIM - Date.now()) / 1000));
+      document.cookie = 'queryCoupon=' + CUPOM + '; path=/; max-age=' + seg + '; SameSite=Lax';
+    }
+  } catch (e) {}
+
+  // a barra não aparece dentro do checkout
+  if (/^\/checkout/.test(location.pathname)) return;
+
+  function barra() {
+    if (document.getElementById('abf-barra') || !document.body) return;
+    var s = document.createElement('style');
+    s.textContent =
+      '#abf-barra{background:#2a0a0f;color:#F5EFE6;text-align:center;font:600 13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:9px 12px;letter-spacing:.02em}' +
+      '#abf-barra b{color:#fff;font-weight:800}' +
+      '#abf-barra span{opacity:.85;font-weight:500}';
+    document.head.appendChild(s);
+    var b = document.createElement('div');
+    b.id = 'abf-barra';
+    b.innerHTML = 'BLACK FRIDAY · <b>2 camisetas por R$ 99</b> + frete grátis e brindes ' +
+      '<span>· desconto já aplicado no pagamento · só até domingo</span>';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', barra);
+  else barra();
+})();
